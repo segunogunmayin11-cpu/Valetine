@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+      font-family:Arial,sans-serif;
+      position:relative;
+    }
+
+    .card {
+      background:white;
+      padding:5vw;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 20px 40px rgba(0,0,0,0.2);
+      max-width:90vw;
+      z-index:2;
+    }
+
+    h1{ color:#e63946; font-size:6vw; }
+    p{ font-size:4vw; margin-bottom:5vw; }
+
+    button{
+      padding:3vw 6vw;
+      font-size:4vw;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition: all 0.3s ease;
+    }
+
+    #yesBtn{ background:#e63946; color:white; }
+    #yesBtn:hover{ transform:scale(1.1); box-shadow:0 0 20px #ff6b81; }
+
+    #noBtn{ background:#adb5bd; color:white; margin-left:3vw; position:relative; }
+
+    .shake{ animation:shake 0.5s; }
+    @keyframes shake{
+      0%{transform:translateX(0);}
+      20%{transform:translateX(-5px);}
+      40%{transform:translateX(5px);}
+      60%{transform:translateX(-5px);}
+      80%{transform:translateX(5px);}
+      100%{transform:translateX(0);}
+    }
+
+    .heart{ position:absolute; pointer-events:none; z-index:1; font-size:6vw; }
+    .love-text{
+      position:absolute;
+      color:#e63946;
+      font-size:5vw;
+      font-weight:bold;
+      animation: floatLove 5s linear infinite;
+      pointer-events:none;
+      opacity:0.9;
+      z-index:1;
+    }
+    @keyframes floatLove{
+      0%{transform:translateY(100vh);opacity:1;}
+      100%{transform:translateY(-200px);opacity:0;}
+    }
+
+    .final-note{ font-size:5vw; margin-top:4vw; color:#e63946; font-weight:bold; }
+    .confetti{ position:absolute; width:10px; height:10px; opacity:0.9; z-index:3; pointer-events:none; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>💖 TOKE, Will You Be My Valentine? 💖</h1>
+    <p>From INUMISWEET CARES ❤️🥰</p>
+    <button id="yesBtn" onclick="sayYes()">Yes 💕</button>
+    <button id="noBtn" onmouseover="shakeAndHideNo()">No 🙃</button>
+  </div>
+
+  <audio id="loveMusic" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    let heartsPopped=false;
+    const colors=["#e63946","#ff6b81","#fcbf49","#3da4ab","#6a0572","#ff1654","#ff85a2"];
+
+    function shakeAndHideNo(){
+      const n=document.getElementById("noBtn");
+      n.classList.add("shake");
+      setTimeout(()=>{
+        n.classList.remove("shake");
+        if(!heartsPopped){ n.style.display="none"; startHearts(); heartsPopped=true; }
+      },500);
+    }
+
+    function createHeart(x,y,flowing=false){
+      const h=document.createElement("div");
+      h.classList.add("heart");
+      h.innerHTML="❤️";
+      h.style.color=colors[Math.floor(Math.random()*colors.length)];
+      h.style.fontSize=(Math.random()*5+3)+"vw";
+      h.style.left=x?x+"px":Math.random()*window.innerWidth+"px";
+      h.style.top=y?y+"px":flowing?window.innerHeight+"px":window.innerHeight*Math.random()+"px";
+      document.body.appendChild(h);
+      if(flowing){
+        let pos=window.innerHeight;
+        const speed=Math.random()*2+1;
+        const move=setInterval(()=>{
+          pos-=speed;
+          h.style.top=pos+"px";
+          if(pos<-50){ clearInterval(move); h.remove(); }
+        },20);
+      }else{ setTimeout(()=>h.remove(),3000); }
+    }
+
+    function startHearts(){
+      for(let i=0;i<15;i++) createHeart();
+      setInterval(()=>createHeart(),800);
+    }
+
+    function floatLoveText(x,y){
+      const t=document.createElement("div");
+      t.className="love-text";
+      t.innerText="I love you, TOKE ❤️";
+      t.style.left=x?x+"px":Math.random()*window.innerWidth+"px";
+      t.style.top=y?y+"px":window.innerHeight+"px";
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(),5000);
+    }
+
+    function startFloatingText(){ floatLoveText(); setInterval(floatLoveText,1000); }
+
+    function startFlowingHearts(){ createHeart(null,null,true); setInterval(()=>createHeart(null,null,true),300); }
+
+    function createConfetti(x,y){
+      const c=document.createElement("div");
+      c.classList.add("confetti");
+      c.style.left=x+"px";
+      c.style.top=y+"px";
+      c.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+      document.body.appendChild(c);
+      const a=Math.random()*2*Math.PI, s=Math.random()*10+5;
+      let posX=x,posY=y;
+      const inter=setInterval(()=>{
+        posX+=Math.cos(a)*s;
+        posY+=Math.sin(a)*s+2;
+        c.style.left=posX+"px";
+        c.style.top=posY+"px";
+      },20);
+      setTimeout(()=>{ clearInterval(inter); c.remove(); },2000);
+    }
+
+    function explodeConfetti(){ for(let i=0;i<100;i++) createConfetti(window.innerWidth/2,window.innerHeight/2); }
+
+    function sayYes(){
+      document.body.innerHTML=`
+      <div style="height:100vh;display:flex;flex-direction: column;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff9a9e,#fad0c4);font-family:Arial,sans-serif;text-align:center;position: relative;">
+        <div style="background:white;padding:5vw;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);z-index:2;">
+          <h1 style="color:#e63946; font-size:6vw;">TOKE SAID YES 💖🥰</h1>
+          <p style="font-size:4vw;">You just made me the happiest person ever.<br><br>Happy Valentine’s Day, my love ❤️</p>
+          <div class="final-note">Forever yours, INUMISWEET CARES ❤️🥰</div>
+        </div>
+      </div>`;
+      const music=document.getElementById("loveMusic");
+      music.play();
+      startHearts();
+      startFloatingText();
+      startFlowingHearts();
+      document.addEventListener('mousemove',e=>createHeart(e.clientX,e.clientY));
+      document.addEventListener('touchmove',e=>{for(let t of e.touches) createHeart(t.clientX,t.clientY);});
+      explodeConfetti();
+    }
+  </script>
+</body>
+</html>
